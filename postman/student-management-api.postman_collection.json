@@ -1,0 +1,232 @@
+{
+  "info": {
+    "_postman_id": "a2f81d0c-34f4-4a64-8a97-8ba779134133",
+    "name": "Student Management API",
+    "description": "CRUD and validation requests for the Student Management API. Run the Students folder in order; the create request stores the generated student ID and email in the active environment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Students",
+      "item": [
+        {
+          "name": "Get all students",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "Create student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Student created', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  const student = pm.response.json().data;",
+                  "  pm.environment.set('studentId', student.id);",
+                  "  pm.environment.set('studentEmail', student.email);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Abebe\",\n  \"lastName\": \"Kebede\",\n  \"email\": \"qa.{{$guid}}@example.edu.et\",\n  \"department\": \"Software Engineering\",\n  \"year\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "Get one student",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/students/{{studentId}}"
+          }
+        },
+        {
+          "name": "Update student",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Abebe\",\n  \"lastName\": \"Kebede\",\n  \"email\": \"{{studentEmail}}\",\n  \"department\": \"Computer Science\",\n  \"year\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/students/{{studentId}}"
+          }
+        },
+        {
+          "name": "Delete student",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/students/{{studentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation failures",
+      "item": [
+        {
+          "name": "Reject missing required fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Abebe\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "Reject invalid email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Abebe\",\n  \"lastName\": \"Kebede\",\n  \"email\": \"not-an-email\",\n  \"department\": \"Software Engineering\",\n  \"year\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "Reject duplicate seeded email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Another\",\n  \"lastName\": \"Student\",\n  \"email\": \"ABEBE.KEBEDE@example.edu.et\",\n  \"department\": \"Computer Science\",\n  \"year\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/students"
+          }
+        },
+        {
+          "name": "Reject invalid academic year",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Abebe\",\n  \"lastName\": \"Kebede\",\n  \"email\": \"year.check@example.edu.et\",\n  \"department\": \"Computer Science\",\n  \"year\": 7\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/students"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing student examples",
+      "item": [
+        {
+          "name": "Get nonexistent student",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/students/does-not-exist"
+          }
+        },
+        {
+          "name": "Update nonexistent student",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Abebe\",\n  \"lastName\": \"Kebede\",\n  \"email\": \"abebe.kebede@example.edu.et\",\n  \"department\": \"Software Engineering\",\n  \"year\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/students/does-not-exist"
+          }
+        },
+        {
+          "name": "Delete nonexistent student",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/students/does-not-exist"
+          }
+        }
+      ]
+    }
+  ]
+}
